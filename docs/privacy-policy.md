@@ -14,7 +14,7 @@ Last updated: 2026-10-24.
 
 ## What the extension stores
 
-- Your settings (default alert options, acceptance of the first-run notice).
+- Your settings (acceptance of the first-run notice).
 - The state of the current run: the queries, their options, and their results.
 - A draft of the Add dialog: the rows of the file that you chose, your edits, and your checks. The draft stays after a reload or a browser restart.
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_ALERT_OPTIONS } from "src/core/alert-options";
 import { DEFAULT_SETTINGS, parseSettings } from "src/core/settings";
 
 describe("parseSettings", () => {
@@ -18,8 +19,9 @@ describe("parseSettings", () => {
     expect(parsed).toEqual({ ...DEFAULT_SETTINGS, risksAccepted: true });
   });
 
-  it("replaces invalid options with the default options", () => {
-    expect(parseSettings({ value: { defaults: { howMany: "some" } } }).defaults).toEqual(DEFAULT_SETTINGS.defaults);
+  it("ignores the saved default options of earlier versions", () => {
+    const parsed = parseSettings({ value: { risksAccepted: true, defaults: { ...DEFAULT_ALERT_OPTIONS, howOften: "weekly" } } });
+    expect(parsed).toEqual({ risksAccepted: true });
   });
 
   it("accepts the risk flag only when it is true", () => {
