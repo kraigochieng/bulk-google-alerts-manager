@@ -6,6 +6,10 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- The drop-downs for the values of blank cells in the review step. A blank cell always uses the built-in default. Saved defaults from an earlier version have no effect. The "Blank cells use" line stays as text.
+
 ## [2.0.0] - 2026-11-27
 
 ### Fixed

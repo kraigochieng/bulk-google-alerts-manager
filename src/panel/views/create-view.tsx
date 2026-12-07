@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { buildAddDraft, reviewStateFromDraft } from "src/core/add-draft";
 import type { AddDraft } from "src/core/add-draft";
 import { ALERT_CAP_PER_ACCOUNT } from "src/core/alert-cap";
+import { DEFAULT_ALERT_OPTIONS } from "src/core/alert-options";
 import { canAdvance, nextStep, previousStep } from "src/core/add-steps";
 import type { AddStep } from "src/core/add-steps";
 import { draftRowsFromTable, importRowsFromDraft } from "src/core/draft-rows";
@@ -37,7 +38,6 @@ import { checkCreateGate } from "src/core/start-gates";
 import type { GateResult } from "src/core/start-gates";
 import type { TableColumn } from "src/core/table-query";
 import type { TableSchema } from "src/core/table-state";
-import type { Settings } from "src/core/settings";
 import { StepProgress } from "src/panel/components/step-progress";
 import { StartSummary } from "src/panel/components/start-summary";
 import { Banner } from "src/panel/components/banner";
@@ -47,7 +47,6 @@ import { RadioGroup } from "src/panel/ui/radio-group";
 import { ConfirmDialog } from "src/panel/components/confirm-dialog";
 import { RowEditor } from "src/panel/components/row-editor";
 import { RowActions } from "src/panel/components/row-actions";
-import { SettingsForm } from "src/panel/components/settings-form";
 import { useAutosave } from "src/panel/use-autosave";
 import type { SaveStatus } from "src/panel/use-autosave";
 import { DataTable } from "src/panel/components/data-table";
@@ -85,16 +84,10 @@ const ISSUE_TEXT: Record<RowIssue, string> = {
 
 /** Render the Add flow as three steps: file, review, start. Holds the state of the flow. */
 export function CreateView({
-  settings,
-  onSettingsChange,
-  saveStatus,
   controller,
   live,
   onNotify,
 }: {
-  settings: Settings;
-  onSettingsChange: (next: Settings) => void;
-  saveStatus: SaveStatus;
   controller: RunController;
   live: LiveAlertsState;
   onNotify: (message: string) => void;
@@ -282,8 +275,6 @@ export function CreateView({
     { key: "actions", label: "Actions", sortValue: () => 0, searchText: () => "" },
   ];
 
-  const run = controller.run;
-  const runActive: boolean = run !== null && ["running", "paused", "awaiting_captcha"].includes(run.status);
   const previous: AddStep | null = previousStep({ step });
   const next: AddStep | null = nextStep({ step });
   const advanceAllowed: boolean = canAdvance({ step, hasFile: fileName !== "", checkedRowCount: entries.length, withinAlertLimit: gate.allowed });
@@ -346,20 +337,15 @@ export function CreateView({
           {extraColumns.length > 0 && (
             <Banner tone="warning">These columns are not in the template and are ignored: {extraColumns.join(", ")}.</Banner>
           )}
-          <details className="rounded-lg border bg-card p-3 text-xs">
-            <summary className="cursor-pointer font-medium">
-              Blank cells use:{" "}
-              <span className="font-normal text-muted-foreground">
-                {describeRowOptions({ row: { overrides: {} }, defaults: settings.defaults })
-                  .filter((view: RowOptionView) => view.source !== "forced")
-                  .map((view: RowOptionView) => view.value)
-                  .join(", ")}
-              </span>
-            </summary>
-            <div className="mt-3">
-              <SettingsForm settings={settings} onChange={onSettingsChange} saveStatus={saveStatus} locked={runActive} />
-            </div>
-          </details>
+          <p className="rounded-lg border bg-card p-3 text-xs font-medium">
+            Blank cells use:{" "}
+            <span className="font-normal text-muted-foreground">
+              {describeRowOptions({ row: { overrides: {} }, defaults: DEFAULT_ALERT_OPTIONS })
+                .filter((view: RowOptionView) => view.source !== "forced")
+                .map((view: RowOptionView) => view.value)
+                .join(", ")}
+            </span>
+          </p>
           {live.error !== "" && <Banner tone="error">{live.error}</Banner>}
           {!gate.allowed && createCount + updateCount > 0 && <Banner tone="warning">{gate.reason}</Banner>}
           {updateNotice !== null && <Banner tone="warning">{updateNotice}</Banner>}
@@ -427,7 +413,7 @@ export function CreateView({
                     <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${BADGE_CLASSES[badge]}`}>{ROW_BADGE_LABELS[badge]}</span>
                     <span className="font-mono">{row.query}</span>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {summariseRowOptions({ views: describeRowOptions({ row, defaults: settings.defaults }) })}
+                      {summariseRowOptions({ views: describeRowOptions({ row, defaults: DEFAULT_ALERT_OPTIONS }) })}
                     </p>
                   </div>
                 );
@@ -503,7 +489,7 @@ export function CreateView({
           {editingRow !== null && editingDraftRow !== undefined && (
             <RowEditor
               row={editingDraftRow}
-              defaults={settings.defaults}
+              defaults={DEFAULT_ALERT_OPTIONS}
               onQueryChange={(query: string) => { dispatchReview({ type: "edit_query", rowNumber: editingRow, query }); }}
               onOptionChange={({ field, text }) => { dispatchReview({ type: "edit_option", rowNumber: editingRow, field, text }); }}
               onClose={closeEditor}
@@ -525,7 +511,7 @@ export function CreateView({
             className="mt-2"
             disabled={!canStart}
             onClick={() => {
-              controller.begin(buildCreateRun({ entries, defaults: settings.defaults }));
+              controller.begin(buildCreateRun({ entries, defaults: DEFAULT_ALERT_OPTIONS }));
               void clearDraft();
               resetFlow();
             }}

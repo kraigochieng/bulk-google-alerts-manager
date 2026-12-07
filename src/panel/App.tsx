@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { JSX } from "react";
 
 import { DEFAULT_SETTINGS } from "src/core/settings";
@@ -23,7 +23,6 @@ import { checkDeleteGate, checkExportGate } from "src/core/start-gates";
 import { useCheckedAlerts } from "src/panel/use-checked-alerts";
 import { usePageCommands } from "src/panel/use-page-commands";
 import type { PageCommand } from "src/shared/frame-messages";
-import { useAutosave } from "src/panel/use-autosave";
 import { useLiveAlerts } from "src/panel/use-live-alerts";
 import { useExport } from "src/panel/use-export";
 import { useRunController } from "src/panel/use-run-controller";
@@ -87,9 +86,6 @@ export function App(): JSX.Element {
     });
   }, []);
 
-  const persist = useCallback((next: Settings) => saveSettings({ settings: next }), []);
-  const saveStatus = useAutosave({ value: settings, save: persist, enabled: settingsLoaded, delayMilliseconds: 400 });
-
   if (!settingsLoaded || !controller.loaded) {
     return <></>;
   }
@@ -124,7 +120,7 @@ export function App(): JSX.Element {
           setAddOpen(false);
         }}
       >
-        <CreateView settings={settings} onSettingsChange={setSettings} saveStatus={saveStatus} controller={controller} live={live} onNotify={snackbar.show} />
+        <CreateView controller={controller} live={live} onNotify={snackbar.show} />
         <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
       </Modal>
       {!addOpen && <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />}
