@@ -13,7 +13,7 @@ const BLANK_CHOICE: string = "__blank__";
 
 /**
  * Render a dropdown of listed values. The user can also type a value that is not listed.
- * With a blank label, the dropdown also offers an empty value, and the label names what an empty value means.
+ * The dropdown also offers an empty value. The blank label names what an empty value means.
  */
 export function ListedOption({
   label,
@@ -28,14 +28,13 @@ export function ListedOption({
   options: readonly string[];
   disabled: boolean;
   onChange: (value: string) => void;
-  blankLabel?: string;
+  blankLabel: string;
 }): JSX.Element {
   const [typing, setTyping] = useState<boolean>(false);
-  const allowsBlank: boolean = blankLabel !== undefined;
-  const isBlank: boolean = allowsBlank && value === "";
+  const isBlank: boolean = value === "";
   const showTypedValue: boolean = typing || (!options.includes(value) && !isBlank);
   const choices: SelectChoice[] = [
-    ...(blankLabel === undefined ? [] : [{ value: BLANK_CHOICE, label: blankLabel }]),
+    { value: BLANK_CHOICE, label: blankLabel },
     ...options.map((option: string) => ({ value: option, label: option })),
     { value: TYPED_VALUE_CHOICE, label: "Other (type a value)" },
   ];
